@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usability Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10223a;--muted:#5b6b80;--line:#dfe5ee;--bg:#f4f6fa;--card:#fff;--blue:#0a5cff;--blue-d:#0047d6;--red:#e6261f;--green:#00a05a;--amber:#ffb400}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+button,.btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid transparent;padding:10px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8db3ff;outline-offset:2px}
+.pri{background:var(--blue);color:#fff}.pri:hover{background:var(--blue-d)}
+.pri:disabled{background:#b8c6dc;cursor:not-allowed}
+.sec{background:#fff;color:var(--ink);border-color:var(--line)}.sec:hover{border-color:#b8c4d6}
+.ghost{background:transparent;color:var(--muted);padding:6px 10px;min-height:32px}
+input[type=text],input[type=url],input[type=email],textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink)}
+textarea{font:14px/1.5 ui-monospace,Menlo,monospace;min-height:340px;resize:vertical}
+input.bad{border-color:#d93025;box-shadow:0 0 0 1px #d93025}.ferr{color:#a1140d;font-size:14px;margin-top:6px}
+.tk{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px;background:#fff}
+.tk-h{display:flex;align-items:center;gap:6px;background:#f3f4f6;border-bottom:1px solid var(--line);padding:6px 8px 6px 16px}
+.tk-h .n{color:var(--muted);white-space:nowrap}
+.tk input.ti{border:0;background:transparent;padding:6px 4px;font-size:16px;color:var(--muted);flex:1}
+.tk input.ti:focus{background:#fff}
+.tk .ib{background:transparent;border:0;color:var(--muted);min-height:32px;width:32px;padding:0;font-size:15px}.tk .ib:hover{color:var(--ink);background:#e6e9ee}.tk .ib:disabled{opacity:.3;cursor:default;background:transparent}
+.tk-b{padding:14px 16px}
+.tk textarea.tx{font:600 16px/1.5 Figtree,sans-serif;min-height:24px;field-sizing:content;border:0;padding:4px 0;resize:none;overflow:hidden}
+.tk textarea.tx:focus{outline:none;box-shadow:inset 0 -2px 0 #8db3ff}
+.qs{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.qs .lb{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.qr{display:grid;grid-template-columns:1fr 170px 32px;gap:8px;align-items:start;margin-bottom:8px}
+.qr input,.qr select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:#fff;color:var(--ink);width:100%}
+.qr .op{grid-column:1/3}
+.add{background:transparent;border:1px dashed #b8c4d6;color:var(--blue);min-height:36px;font-size:14px;padding:6px 12px}.add:hover{border-color:var(--blue)}
+@media(max-width:600px){.qr{grid-template-columns:1fr 32px}.qr select{grid-column:1}}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+.page{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hidden{display:none!important}
+.e-send{margin-top:24px;padding:20px 22px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
+.e-send .steps{margin:16px 0 0}
+.e-file{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;background:#fff;border:1px dashed #c9d3e1;border-radius:8px;font-size:14px;color:var(--muted)}.e-file svg{flex:none;color:var(--blue);margin-top:2px}.e-file b{color:var(--ink);word-break:break-all}
+.steps li.done::before{content:"✓";background:#e3f6ec;color:var(--green)}
+.r-vids video{width:100%;max-height:420px;background:#0e1116;border-radius:8px;margin:8px 0}
+.e-details{margin-top:16px;padding:0 8px}.e-details summary{cursor:pointer;width:max-content}.e-details[open]{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 24px 24px}
+.card.w-card{padding:0;overflow:hidden}
+.w-hero{background:linear-gradient(180deg,#eef3ff,#f7f9ff);border-bottom:1px solid var(--line);display:grid;place-items:center;padding:28px 20px 20px}
+.w-art{width:100%;max-width:340px;height:auto;display:block}
+.w-body{padding:32px 40px 36px}
+.w-meta{display:inline-block;background:#f1f4f9;color:var(--muted);font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px;margin:4px 0 4px}
+.w-tip{display:flex;gap:12px;align-items:flex-start;background:#fff8e6;border:1px solid #ffe3a3;border-radius:10px;padding:12px 14px;font-size:15px;margin:4px 0 8px}
+.w-tip svg{flex:none;color:#b37a00;margin-top:1px}
+.sh-ok{display:flex;gap:20px;align-items:center;margin-top:20px;padding:16px;border:1px solid #bfe8d3;background:#effaf4;border-radius:12px}
+.sh-ok .preview{width:200px;max-width:40%;border-radius:8px;border:1px solid var(--line);flex:none}
+.sh-ok-t{font-weight:700;font-size:18px;margin:0 0 2px;display:flex;align-items:center;gap:8px}.sh-ok-t .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #c8efdb}
+@media(max-width:600px){.sh-ok{flex-direction:column;align-items:stretch}.sh-ok .preview{width:100%;max-width:none}}
+.w-notes{margin:10px 0 4px;padding-left:20px;color:var(--muted);font-size:15px}.w-notes li{margin:2px 0}
+.w-go{display:flex;gap:10px;max-width:480px}.w-go input{flex:1}.w-go button{flex:none}
+@media(max-width:600px){.w-body{padding:24px 20px 28px}.w-go{flex-direction:column}}
+.steps{display:grid;gap:12px;margin:20px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:#eef1f6;color:var(--muted);display:grid;place-items:center;font-weight:600;font-size:13px;margin-top:1px}
+.linkbox{display:flex;gap:8px;margin-top:12px}.linkbox input{font:13px ui-monospace,Menlo,monospace}
+.hint{background:#eef4ff;border:1px solid #cfe0ff;border-radius:10px;padding:14px 16px;font-size:14px}
+.err{background:#fff1f0;border:1px solid #ffc9c5;color:#a1140d;border-radius:10px;padding:12px 14px;font-size:14px}
+.preview{width:220px;aspect-ratio:16/10;background:#0e1116;border-radius:8px;object-fit:contain}
+/* test stage */
+#stage{position:fixed;inset:0;background:#fff}
+#stage iframe{width:100%;height:100%;border:0;display:block}
+#loading{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:20px;z-index:5}
+#loading.hidden{display:none}
+#loading .spin{width:44px;height:44px;border-radius:50%;border:4px solid #dbe5ff;border-top-color:var(--blue);animation:spin .9s linear infinite;margin-bottom:16px}
+#loading .ld-t{font-size:20px;font-weight:700;margin:0}#loading .ld-s{color:var(--muted);margin:0;max-width:360px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#loading .spin{animation-duration:3s}}
+#dock{position:fixed;left:16px;bottom:16px;width:360px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:var(--ink);border:1px solid #dfe3ea;border-radius:14px;box-shadow:0 12px 40px rgba(10,20,40,.28),0 2px 6px rgba(10,20,40,.12);z-index:10;transition:transform .2s ease}
+#dock header{display:flex;align-items:center;gap:8px;padding:12px 12px 0 16px}
+#dock .lbl{font-size:13px;font-weight:600;color:var(--muted);flex:1}
+#dock .body{padding:8px 16px 14px}
+#dock .task{font-size:17px;font-weight:500;line-height:1.45;margin:4px 0 16px;white-space:pre-wrap}
+#dock .ghost{color:var(--muted)}#dock .ghost:hover{color:var(--ink)}
+#dock .sec{background:#fff;color:var(--ink);border-color:var(--line)}#dock .sec:hover{border-color:#b8c4d6}
+#dock .acts{display:flex;gap:8px;flex-wrap:wrap}#dock .acts button{flex:1}#dock .acts .back{flex:none}
+#dock .fail{display:block;margin:8px auto 0;background:none;border:0;min-height:32px;padding:4px 8px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px}#dock .fail:hover{color:var(--ink)}
+#dock .q{margin:0 0 14px}#dock .q p{font-weight:600;margin-bottom:8px}
+#dock .opts{display:flex;flex-wrap:wrap;gap:6px}
+#dock .opt{background:#fff;color:var(--ink);border:1px solid var(--line);min-height:36px;padding:6px 12px;font-weight:500;font-size:14px}#dock .opt:hover{border-color:#b8c4d6}
+#dock .opt[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+#dock .opts:has(.rad){flex-direction:column;flex-wrap:nowrap;gap:6px}
+#dock .opt.rad{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;text-align:left;padding:8px 12px}
+#dock .opt.rad .dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #b8c4d6;background:#fff;position:relative}
+#dock .opt.rad[aria-pressed=true]{background:#eef4ff;color:var(--ink);border-color:var(--blue)}
+#dock .opt.rad[aria-pressed=true] .dot{border-color:var(--blue)}
+#dock .opts .mhint{font-size:13px;color:#5b6475;margin:-2px 0 2px}
+#dock .opt.chk .dot{border-radius:4px}
+#dock .opt.rad.chk[aria-pressed=true] .dot{background:var(--blue)}
+#dock .opt.rad.chk[aria-pressed=true] .dot::after{content:"";position:absolute;inset:auto;left:4px;top:0px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;border-radius:0;background:none;transform:rotate(45deg)}
+#dock .opt.rad[aria-pressed=true] .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--blue)}
+#dock textarea{min-height:70px;font:15px/1.4 Figtree,sans-serif}
+#dock .seq{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#dock .seq .opt{padding:6px 0}
+#dock .seqlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.rec{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#c4261f}
+.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.rec::before{animation:none}}
+#pill{position:fixed;left:16px;bottom:16px;z-index:10;background:#fff;color:var(--ink);border:1px solid #dfe3ea;border-radius:999px;padding:10px 16px;box-shadow:0 10px 30px rgba(10,20,40,.25)}
+.progress{height:4px;background:#e8ecf2;border-radius:2px;margin:0 16px}.progress i{display:block;height:100%;background:var(--blue);border-radius:2px;transition:width .3s}
+#overlay{position:fixed;inset:0;background:rgba(14,17,22,.6);display:grid;place-items:center;z-index:20;padding:16px}
+#overlay .card{max-width:440px}
+/* results */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td video{width:240px;border-radius:6px;background:#000;display:block;margin-bottom:6px}
+.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}
+.path{font:12px ui-monospace,Menlo,monospace;color:var(--muted);word-break:break-all}
+@media(max-width:600px){h1{font-size:28px}.card{padding:20px}td video{width:160px}}
+</style>
+</head>
+<body>
+
+<!-- SETUP (moderator) -->
+<section id="v-setup" class="page hidden">
+  <h1>Set up a usability test</h1>
+  <p class="muted">Define the prototype and tasks, then send one link to all your participants. Recording runs in the participant's browser, one clip per task.</p>
+  <div class="card">
+    <div class="row hidden"><select id="s-preset" style="font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:44px;flex:1"><option value="identity">Identity Security · Phase 2</option><option value="appcontrol">App Control</option></select><button class="sec" id="s-reset" type="button">Restore default tasks</button></div>
+    <label class="f" for="s-name" style="margin-top:0">Test name</label>
+    <input id="s-name" type="text">
+    <label class="f" for="s-url">Prototype URL</label>
+    <input id="s-url" type="text" placeholder="https://… link to the prototype, or a Figma prototype link">
+    <p class="small muted" style="margin-top:6px">Any public link works: GitHub Pages, Figma, or another site.</p>
+    <div class="row" style="justify-content:space-between;margin:24px 0 4px"><span class="f" style="font-weight:600">Tasks</span><button class="ghost small" id="s-mode" type="button">Edit as text</button></div>
+    <p class="small muted" id="s-help">Each task appears in the participant's task panel. Follow-up questions appear after they mark the task done.</p>
+    <div id="s-editor"></div>
+    <textarea id="s-tasks" class="hidden" spellcheck="false" aria-label="Tasks as text"></textarea>
+    <label class="f" for="s-thanks">Thank-you message</label>
+    <textarea id="s-thanks" style="min-height:90px;font-family:Figtree,sans-serif"></textarea>
+    <label class="f"><input id="s-mic" type="checkbox" checked> Record the participant's microphone (think-aloud)</label>
+    <label class="f" for="s-mail">Send recordings to (email)</label>
+    <input id="s-mail" type="email" placeholder="you@company.com"><p id="s-mail-err" class="ferr hidden">Enter the email address that should receive the recordings.</p>
+    <p class="small muted" style="margin-top:6px">At the end, the participant downloads one file and sends it to this address by email or in a Teams chat.</p>
+    <label class="f" for="s-form">Upload form link (optional)</label>
+    <input id="s-form" type="url" placeholder="https://forms.office.com/…"><p id="s-form-err" class="ferr hidden">Enter a full link that starts with https://</p>
+    <p class="small muted" style="margin-top:6px">A Microsoft Forms link with a file upload question. When you add it, uploading becomes the main way to send the recording, and email stays as a backup. Works for participants who sign in with a Cynet account.</p>
+    <div class="row" style="margin-top:20px"><button class="pri" id="s-make">Create test and copy link</button><span id="s-msg" class="small muted"></span></div>
+    <div id="s-out" class="hidden">
+      <div class="linkbox"><input id="s-link" type="text" readonly><button class="sec" id="s-copy">Copy</button><a class="btn pri" id="s-open" target="_blank" rel="noopener">Open</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- WELCOME -->
+<section id="v-welcome" class="page hidden">
+  <div class="card w-card">
+    <div class="w-hero"><svg class="w-art" viewBox="0 0 360 200" role="img" aria-label="A browser window with a task card in the corner and a speech bubble" fill="none" stroke="#10223a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="40" y="26" width="250" height="160" rx="12" fill="#fff"/>
+        <path d="M40 50h250"/><circle cx="56" cy="38" r="3"/><circle cx="68" cy="38" r="3"/><circle cx="80" cy="38" r="3"/>
+        <rect x="104" y="32" width="120" height="12" rx="6" fill="#eef3ff" stroke-width="1.6"/>
+        <path d="M56 66v104" stroke-width="1.6" opacity=".35"/>
+        <path d="M74 68h70M74 82h110M74 96h90" stroke-width="2.6" opacity=".25"/>
+        <rect x="200" y="64" width="74" height="44" rx="8" fill="#eef3ff" stroke-width="1.6"/>
+        <path d="M212 96l12-12 10 8 16-16" stroke="#0a5cff" stroke-width="2.4"/>
+        <rect x="62" y="122" width="104" height="52" rx="8" fill="#0a5cff" stroke="#10223a"/>
+        <path d="M74 136h52M74 148h36" stroke="#fff" stroke-width="2.4"/>
+        <circle cx="150" cy="158" r="8" fill="#fff"/><path d="M146 158l3 3 5-6" stroke="#0a5cff" stroke-width="2.2"/>
+        <path d="M228 140l0 26 7-7 5 11 5-2-5-11h10z" fill="#fff"/>
+        <path d="M262 18c0-8 7-14 16-14h38c9 0 16 6 16 14v10c0 8-7 14-16 14h-26l-12 10v-10c-9-1-16-7-16-14z" fill="#fff"/>
+        <path d="M282 22h30M282 30h18" stroke-width="2.2" opacity=".5"/>
+        <path d="M312 62v10M318 58v18M324 64v6" stroke="#0a5cff" stroke-width="2.4"/>
+        <path d="M330 150l4-8 4 8-8-4h8z" stroke="#ffb400" stroke-width="1.8"/>
+      </svg></div>
+    <div class="w-body">
+      <h1 id="w-title"></h1>
+      <p class="w-meta" id="w-meta"></p>
+      <ol class="steps">
+        <li><div><b>Share this browser tab.</b> We record the screen<span id="w-voice"> and your voice</span>, so the design team can see how the prototype works for you. Nothing else on your computer is recorded.</div></li>
+        <li><div><b>Do each task in the prototype.</b> Your task appears at the bottom left. You can hide it and open it again at any time.</div></li>
+      </ol>
+      <div class="w-tip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span><b>Think aloud.</b> Say what you're looking for and what you expect to happen. There are no wrong answers: we're testing the design, not you.</span></div>
+      <ul class="w-notes"><li>It’s a prototype, so some buttons don’t do anything.</li><li>Please don’t refresh the page. It restarts the test.</li></ul>
+      <label class="f" for="w-name">Your name</label>
+      <div class="w-go"><input id="w-name" type="text" autocomplete="name" placeholder="For example: Dana Cohen"><button class="pri" id="w-go">Continue</button></div>
+      <p id="w-name-err" class="ferr hidden">Enter your name to continue.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SHARE -->
+<section id="v-share" class="page hidden">
+  <div class="card w-card">
+    <div class="w-hero"><svg class="w-art" viewBox="0 0 360 200" role="img" aria-label="A share dialog with This tab selected and the Share button highlighted" fill="none" stroke="#10223a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="30" y="40" width="200" height="140" rx="12" fill="#fff" opacity=".6" stroke-width="1.6"/>
+        <path d="M30 60h200" stroke-width="1.6" opacity=".4"/>
+        <rect x="90" y="18" width="220" height="168" rx="12" fill="#fff"/>
+        <path d="M108 40h90" stroke-width="3"/>
+        <path d="M108 60h44M168 60h40M224 60h56" stroke-width="2" opacity=".3"/>
+        <path d="M108 70h44" stroke="#0a5cff" stroke-width="3"/>
+        <rect x="108" y="84" width="184" height="30" rx="7" fill="#eef3ff" stroke="#0a5cff"/>
+        <rect x="118" y="93" width="18" height="12" rx="2.5" stroke="#0a5cff"/>
+        <path d="M146 99h60" stroke="#0a5cff" stroke-width="2.6"/>
+        <circle cx="276" cy="99" r="7" fill="#0a5cff" stroke="#0a5cff"/><path d="M272.5 99l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2"/>
+        <rect x="108" y="122" width="184" height="24" rx="7" stroke-width="1.4" opacity=".35"/>
+        <path d="M146 134h44" stroke-width="2" opacity=".25"/>
+        <rect x="178" y="156" width="52" height="20" rx="6" stroke-width="1.6" opacity=".5"/>
+        <rect x="238" y="156" width="54" height="20" rx="6" fill="#0a5cff" stroke="#10223a"/>
+        <path d="M252 166h26" stroke="#fff" stroke-width="2.4"/>
+        <path d="M282 168l0 24 6-6 5 10 5-2-5-10h9z" fill="#fff"/>
+        <path d="M326 40l4-8 4 8-8-4h8z" stroke="#ffb400" stroke-width="1.8"/>
+      </svg></div>
+    <div class="w-body">
+      <h1>Share this tab</h1>
+      <p class="muted">So we can record the test. Only this tab is recorded.</p>
+      <ol class="steps">
+        <li><div>Click <b>Share this tab</b> below.</div></li>
+        <li><div>In the window that opens, choose <b>This tab</b>.</div></li>
+        <li><div>Click <b>Share</b>.</div></li>
+      </ol>
+      <div id="sh-mic" class="w-tip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>The browser will also ask to use your microphone. Click <b>Allow</b> so we can hear you think aloud.</span></div>
+      <div class="row" style="margin-top:20px"><button class="pri" id="sh-go">Share this tab</button></div>
+      <div id="sh-err" class="err hidden" style="margin-top:16px"></div>
+      <div id="sh-ok" class="sh-ok hidden">
+        <video id="sh-prev" class="preview" muted autoplay playsinline></video>
+        <div><p class="sh-ok-t"><span class="dot"></span>You're sharing</p><p class="muted small" style="margin-bottom:14px">Keep sharing until the end of the test.</p><button class="pri" id="sh-start">Start the first task</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE -->
+<section id="v-stage" class="hidden">
+  <div id="stage"><iframe id="proto" title="Prototype" allow="clipboard-write; fullscreen"></iframe><div id="loading" role="status"><div class="spin" aria-hidden="true"></div><p class="ld-t">Loading the prototype…</p><p class="ld-s" id="ld-s">This can take a few seconds. Your first task will appear when it’s ready.</p></div></div>
+  <aside id="dock" aria-live="polite">
+    <header><span class="lbl" id="d-lbl"></span><span class="rec" id="d-rec">Recording</span><button class="ghost" id="d-min" aria-label="Hide task">Hide</button></header>
+    <div class="progress" style="margin-top:10px"><i id="d-prog"></i></div>
+    <div class="body" id="d-body"></div>
+  </aside>
+  <button id="pill" class="hidden"></button>
+</section>
+
+<!-- END -->
+<section id="v-end" class="page hidden">
+  <div class="card w-card">
+    <div class="w-hero"><svg class="w-art" viewBox="0 0 360 200" role="img" aria-label="A finished task card with a check mark and a paper plane flying off" fill="none" stroke="#10223a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="56" y="54" width="150" height="122" rx="12" fill="#fff"/>
+        <path d="M76 80h70M76 94h100M76 108h84" stroke-width="2.6" opacity=".25"/>
+        <circle cx="131" cy="146" r="18" fill="#0a5cff"/><path d="M122 146l6 6 12-13" stroke="#fff" stroke-width="3"/>
+        <path d="M214 118c30-6 52-24 66-52" stroke-width="1.8" stroke-dasharray="2 7" opacity=".55"/>
+        <path d="M262 52l64-20-26 62-14-22z" fill="#fff"/><path d="M286 72l40-40M286 72l-2 22 10-12" fill="#eef3ff"/>
+        <path d="M40 40l4-8 4 8-8-4h8z" stroke="#ffb400" stroke-width="1.8"/>
+        <path d="M232 160l3-6 3 6-6-3h6z" stroke="#0a5cff" stroke-width="1.6"/>
+        <circle cx="236" cy="44" r="3.5" stroke="#0a5cff" stroke-width="1.8"/>
+        <circle cx="30" cy="120" r="3" stroke="#ffb400" stroke-width="1.8"/>
+        <path d="M318 132l8 4M330 120l4 8" stroke="#10223a" stroke-width="1.8" opacity=".4"/>
+      </svg></div>
+    <div class="w-body">
+      <h1>Thank you!</h1>
+      <p id="e-msg" class="muted" style="white-space:pre-wrap;font-size:17px"></p>
+      <div class="e-send" id="send">
+        <h2>One last step: send us the recording</h2>
+        <p class="muted small">The recording is saved only in this browser. Please send it before you close this page.</p>
+        <ol class="steps">
+          <li id="e-step1"><div><b>Download the recording.</b> One file with everything from this session.<div class="row" style="margin-top:10px"><button class="pri" id="e-dl">Download recording</button><span id="e-dl-ok" class="small ok hidden">Downloaded</span></div></div></li>
+          <li><div>
+            <div id="e-up" class="hidden"><b>Upload it in the form.</b> The form opens in a new tab. Sign in with your Cynet account if asked.
+              <div class="row" style="margin-top:10px"><a class="btn pri" id="e-form" target="_blank" rel="noopener">Open the upload form</a></div></div>
+            <div id="e-mailhd"><b>Send it to <span id="e-to"></span></b> by email or in a Teams chat.</div>
+            <div class="e-file"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M10 12h1M10 15h1M10 18h1"/></svg><span><span class="e-file-lbl">Attach only this file from your Downloads folder:</span><br><b id="e-fname"></b></span></div>
+            <p id="e-alt-hd" class="small muted hidden" style="margin-top:14px">Can’t upload? Send the file to <b id="e-to2"></b> instead.</p>
+            <div class="row" id="e-alt" style="margin-top:10px"><a class="btn sec" id="e-mail">Open a new email</a><a class="btn sec" id="e-teams" target="_blank" rel="noopener">Open a Teams chat</a><button class="ghost" id="e-copy" type="button">Copy address</button></div><p id="e-big" class="small muted hidden" style="margin-top:8px"></p></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <details class="e-details" id="res">
+    <summary class="small muted">Session details</summary>
+    <div class="row" style="justify-content:space-between;margin:12px 0 8px"><h2>Results</h2><div class="row"><button class="sec" id="r-json">Download log (JSON)</button><button class="pri" id="r-all">Download recording</button></div></div>
+    <p class="small muted" id="r-meta"></p>
+    <div id="r-vids" class="r-vids"></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Task</th><th>Result</th><th>Time</th><th>Answers and path</th><th>Starts at</th></tr></thead><tbody id="r-rows"></tbody></table></div>
+  </details>
+</section>
+
+<div id="overlay" class="hidden"><div class="card"><h2>Screen sharing stopped</h2><p class="muted">We need the recording to continue. Share this tab again to go back to your task.</p><div id="ov-err" class="err hidden" style="margin-bottom:12px"></div><button class="pri" id="ov-go">Share this tab again</button></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const show = v => { for (const s of ['setup','welcome','share','stage','end']) $('v-'+s).classList.toggle('hidden', s!==v); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ms => { const s=Math.round(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+const b64e = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+
+const DEFAULT_TASKS = `## Create an RMM Guard policy
+Create a policy that approves only NinjaOne and Datto RMM, and blocks every other RMM app on the Front Desk group.
+? What will happen when someone in Front Desk opens AnyDesk? | It runs | It runs and is logged | It is blocked
+? How easy was this task? | SEQ
+
+## Read the policy drawer
+Click the policy named System policy. What happens when someone in the Training Room group opens AnyDesk?
+? What happens? | It runs | It runs and is logged | It is blocked
+? What did you look at to decide?
+
+## Change Track to Block
+The Clinicians group only logs unapproved RMM apps. Make it block them.
+? How easy was this task? | SEQ
+
+## Try to delete a policy
+Delete the policy you created in the first task.
+? How easy was this task? | SEQ
+
+## Investigate in the logs
+Find an RMM app that was blocked. Which policy blocked it?
+? What's the difference between Tracked, Blocked, Allowed and Under review in the logs?
+? How easy was this task? | SEQ
+
+## AI Security and Applications
+All AI apps are under review. Approve Cursor for the Front Desk group.
+? Before you approved it, could people in Front Desk use Cursor? | Yes | No | Not sure
+? Where else did this change take effect? | Applications policies | Settings › Groups | RMM Guard | Nowhere else | Not sure
+
+## Change Block to Track
+Front Desk should only log unapproved RMM apps, not block them. Change that.
+? What happens now when someone in Front Desk opens AnyDesk? | It runs | It runs and is logged | It is blocked
+
+## Site Manager level
+Switch to your Site Manager level, Brightpath IT, using the picker at the top of the page. Then, as the MSP, create a policy for all your customers that approves only ScreenConnect.
+? Is this policy enforcing anything right now? | Yes, on all my customers' computers | Yes, only on some sites | No, not until it's assigned to groups in a site | Not sure
+? When a customer's admin opens this policy in their site, what type will it show? | System | Inherited | Local | Not sure`;
+const DEFAULT_MAIL = 'ynavon@cynet.com';
+const DEFAULT_THANKS = "Thank you for taking part! Your answers help us understand how App Control works for the people who use it every day, and they shape what we build next.";
+
+const IDENTITY_TASKS = `## Isaac's details
+You're a security analyst at an MSP, checking the users at risk on the Identities page.
+Take a look at Isaac Williams's details, and find out what affects his high risk score.
+? What affects Isaac's high risk score? | Multi | His open alerts | His risk flags | His privilege level | Not sure
+? How easy was this task? | SEQ
+
+## What was already done?
+For the Pass-the-Hash alert, find out whether anyone or anything already acted on it, and whether it worked.
+? Was any action taken on the Pass-the-Hash alert? | No action was taken | Yes, and all of it worked | Yes, but some of it failed | Not sure
+? How easy was this task? | SEQ
+
+## A handled alert
+Isaac's alerts drive his risk score and impact. The Credential Dumping attempt was fully blocked and needs no further handling, so it shouldn't inflate his score. Update this from here.
+? What changed?
+? How easy was this task? | SEQ
+
+## Two related alerts
+Your team suspects that only Pass-the-Hash and Lateral Movement belong to the same attack. Find out which hosts are involved in those two alerts only.
+? How easy was this task? | SEQ
+
+## Irrelevant alerts
+The Impossible Travel was an approved business trip, and the Inbox Forwarding Rule was set up by IT. Clear both in one action, so the score and impact reflect only the real attack.
+? How easy was this task? | SEQ
+
+## The attacker's session
+The attacker may still have an active session as Isaac. Take action to end it.
+? Did you understand which alerts and risk flags this remediation affected? | Yes | Partly | No
+? What happened to Isaac's risk score? | Went down | Didn't change | Not sure
+? How easy was this task? | SEQ`;
+
+const PRESETS = {
+  identity: {name:'Identity Security usability test (Phase 2)', url:'https://yaelnavonhere.github.io/phase2-prototype/', tasks:IDENTITY_TASKS,
+    thanks:"Thank you for taking part! Your answers help us understand how security teams investigate risky identities, and they shape what we build next.", mic:true},
+  appcontrol: {name:'App Control usability test', url:'/prototype/index.html', tasks:DEFAULT_TASKS, thanks:DEFAULT_THANKS, mic:true},
+};
+
+function parseTasks(txt){
+  const tasks=[]; let cur=null;
+  for (const raw of txt.split('\n')){
+    const l=raw.trim(); if(!l) continue;
+    if (l.startsWith('##')){ cur={title:l.replace(/^#+\s*/,''),text:'',qs:[]}; tasks.push(cur); continue; }
+    if (!cur){ cur={title:'Task '+(tasks.length+1),text:'',qs:[]}; tasks.push(cur); }
+    if (l.startsWith('?')){
+      const parts=l.slice(1).split('|').map(s=>s.trim());
+      const q={q:parts[0],type:'open'};
+      if (parts.length===2 && /^seq$/i.test(parts[1])) q.type='seq';
+      else if (parts.length>2 && /^multi$/i.test(parts[1])){ q.type='multi'; q.opts=parts.slice(2).filter(Boolean); }
+      else if (parts.length>1){ q.type='choice'; q.opts=parts.slice(1).filter(Boolean); }
+      cur.qs.push(q);
+    } else cur.text += (cur.text?'\n':'')+l;
+  }
+  return tasks;
+}
+
+/* ---------- setup ---------- */
+function serializeTasks(ts){
+  return ts.map(t=>['## '+(t.title||'Untitled task'), t.text, ...t.qs.map(q=>'? '+q.q+(q.type==='seq'?' | SEQ':q.type==='multi'&&q.opts.length?' | Multi | '+q.opts.join(' | '):q.type==='choice'&&q.opts.length?' | '+q.opts.join(' | '):''))].filter(x=>x!=='').join('\n')).join('\n\n');
+}
+function taskEditor(){
+  let ts=[];
+  const box=$('s-editor'), txt=$('s-tasks');
+  const sync=()=>{ txt.value=serializeTasks(ts); };
+  const grow=el=>{ el.style.height='auto'; if (el.scrollHeight) el.style.height=el.scrollHeight+'px'; };
+  const render=()=>{
+    box.innerHTML = ts.map((t,i)=>`<div class="tk" data-i="${i}">
+      <div class="tk-h"><span class="n">Task ${i+1}:</span><input class="ti" data-k="title" value="${esc(t.title)}" placeholder="Short title" aria-label="Task ${i+1} title">
+        <button class="ib" data-a="up" ${i?'':'disabled'} aria-label="Move up" title="Move up">↑</button><button class="ib" data-a="down" ${i<ts.length-1?'':'disabled'} aria-label="Move down" title="Move down">↓</button><button class="ib" data-a="del" aria-label="Delete task" title="Delete task">✕</button></div>
+      <div class="tk-b"><textarea class="tx" data-k="text" rows="1" placeholder="What should the participant do?" aria-label="Task ${i+1} text">${esc(t.text)}</textarea>
+        <div class="qs">${t.qs.length?'<div class="lb">Follow-up questions</div>':''}${t.qs.map((q,j)=>`<div class="qr" data-j="${j}">
+          <input data-q="q" value="${esc(q.q)}" placeholder="Question" aria-label="Question">
+          <select data-q="type" aria-label="Answer type"><option value="open"${q.type==='open'?' selected':''}>Open answer</option><option value="choice"${q.type==='choice'?' selected':''}>One answer</option><option value="multi"${q.type==='multi'?' selected':''}>Several answers</option><option value="seq"${q.type==='seq'?' selected':''}>Ease scale 1–5</option></select>
+          <button class="ib" data-a="qdel" aria-label="Remove question" title="Remove question">✕</button>
+          ${q.type==='choice'||q.type==='multi'?`<input class="op" data-q="opts" value="${esc((q.opts||[]).join(', '))}" placeholder="Options, separated by commas (for example: Yes, No, Not sure)" aria-label="Options">`:''}</div>`).join('')}
+          <button class="add" data-a="qadd" type="button">+ Add question</button></div></div></div>`).join('') + `<button class="add" data-a="tadd" type="button" style="width:100%">+ Add task</button>`;
+    box.querySelectorAll('textarea.tx').forEach(grow);
+  };
+  box.addEventListener('input', e=>{
+    const tk=e.target.closest('.tk'); if(!tk) return; const t=ts[tk.dataset.i];
+    if (e.target.dataset.k){ t[e.target.dataset.k]=e.target.value; if(e.target.tagName==='TEXTAREA') grow(e.target); }
+    const qr=e.target.closest('.qr');
+    if (qr){ const q=t.qs[qr.dataset.j], k=e.target.dataset.q;
+      if (k==='q') q.q=e.target.value;
+      if (k==='opts') q.opts=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);
+      if (k==='type'){ q.type=e.target.value; if((q.type==='choice'||q.type==='multi')&&!q.opts?.length) q.opts=['Yes','No']; render(); } }
+    sync();
+  });
+  box.addEventListener('click', e=>{
+    const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a;
+    const tk=b.closest('.tk'), i=tk?+tk.dataset.i:-1;
+    if (a==='tadd'){ ts.push({title:'',text:'',qs:[{q:'How easy was this task?',type:'seq'}]}); render(); sync(); box.querySelectorAll('.ti')[ts.length-1].focus(); return; }
+    if (a==='del'){ if(!confirm('Delete task '+(i+1)+(ts[i].title?' ("'+ts[i].title+'")':'')+'?')) return; ts.splice(i,1); }
+    if (a==='up'&&i>0) [ts[i-1],ts[i]]=[ts[i],ts[i-1]];
+    if (a==='down'&&i<ts.length-1) [ts[i+1],ts[i]]=[ts[i],ts[i+1]];
+    if (a==='qadd') ts[i].qs.push({q:'',type:'open'});
+    if (a==='qdel') ts[i].qs.splice(+b.closest('.qr').dataset.j,1);
+    render(); sync();
+    if (a==='qadd') { const ins=box.querySelectorAll(`.tk[data-i="${i}"] .qr input[data-q="q"]`); ins[ins.length-1]?.focus(); }
+  });
+  let textMode=false;
+  $('s-mode').onclick=()=>{
+    textMode=!textMode;
+    if (!textMode) load(txt.value);
+    box.classList.toggle('hidden',textMode); txt.classList.toggle('hidden',!textMode);
+    $('s-mode').textContent=textMode?'Back to cards':'Edit as text';
+    $('s-help').innerHTML=textMode?'Start each task with <b>## Title</b>, then the task text. Follow-up questions start with <b>?</b>. Add options with <b>|</b>, or <b>| SEQ</b> for a 1–5 ease scale.':'Each task appears in the participant\'s task panel. Follow-up questions appear after they mark the task done.';
+  };
+  const load=v=>{ ts=parseTasks(v||'').map(t=>({...t,qs:t.qs.map(q=>({...q,opts:q.opts||[]}))})); txt.value=v||''; render(); };
+  return {load};
+}
+function initSetup(){
+  const ed=taskEditor();
+  let store={}; try{ store=JSON.parse(localStorage.getItem('ut-setup4')||'{}'); }catch(e){}
+  const fill = k => { const v=store[k]||PRESETS[k]; $('s-name').value=v.name; $('s-url').value=v.url; ed.load(v.tasks); $('s-thanks').value=v.thanks; $('s-mic').checked=v.mic??true; $('s-mail').value=v.mail||store.mail||DEFAULT_MAIL; $('s-form').value=v.form??store.form??''; };
+  $('s-form').oninput = () => { $('s-form').classList.remove('bad'); $('s-form-err').classList.add('hidden'); };
+  $('s-mail').oninput = () => { $('s-mail').classList.remove('bad'); $('s-mail-err').classList.add('hidden'); };
+  const pre=$('s-preset'); pre.value = store.last && PRESETS[store.last] ? store.last : 'identity'; fill(pre.value);
+  pre.onchange = () => { fill(pre.value); $('s-out').classList.add('hidden'); $('s-msg').textContent=''; };
+  $('s-reset').onclick = () => { delete store[pre.value]; try{ localStorage.setItem('ut-setup4',JSON.stringify(store)); }catch(e){} fill(pre.value); };
+  $('s-make').onclick = () => {
+    const tasks=parseTasks($('s-tasks').value);
+    if (!$('s-url').value.trim() || !tasks.length){ $('s-msg').textContent='Add a prototype URL and at least one task.'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('s-mail').value.trim())){ $('s-msg').textContent=''; $('s-mail').classList.add('bad'); $('s-mail-err').classList.remove('hidden'); $('s-mail').scrollIntoView({block:'center',behavior:'smooth'}); $('s-mail').focus({preventScroll:true}); return; }
+    const form=$('s-form').value.trim();
+    if (form && !/^https:\/\/\S+$/.test(form)){ $('s-msg').textContent=''; $('s-form').classList.add('bad'); $('s-form-err').classList.remove('hidden'); $('s-form').scrollIntoView({block:'center',behavior:'smooth'}); $('s-form').focus({preventScroll:true}); return; }
+    const raw={name:$('s-name').value.trim(),url:$('s-url').value.trim(),tasks:$('s-tasks').value,thanks:$('s-thanks').value,mic:$('s-mic').checked,mail:$('s-mail').value.trim(),form};
+    store[pre.value]=raw; store.last=pre.value; store.mail=raw.mail; store.form=raw.form; try{ localStorage.setItem('ut-setup4',JSON.stringify(store)); }catch(e){}
+    const cfg={n:raw.name,u:raw.url,t:tasks,th:raw.thanks,m:raw.mic,e:raw.mail,f:raw.form||undefined,id:Date.now().toString(36)};
+    const link=location.origin+location.pathname+'?t='+b64e(cfg);
+    $('s-link').value=link; $('s-open').href=link; $('s-out').classList.remove('hidden');
+    $('s-copy').textContent='Copy';
+    navigator.clipboard.writeText(link).then(()=>{ $('s-msg').textContent='Link copied. Send this same link to all your participants.'; $('s-copy').textContent='Copied'; }).catch(()=>{ $('s-msg').textContent='Link ready. Click Copy to copy it.'; });
+  };
+  $('s-copy').onclick = async () => { try{ await navigator.clipboard.writeText($('s-link').value); $('s-copy').textContent='Copied'; }catch(e){ $('s-link').select(); } };
+  show('setup');
+}
+
+/* ---------- participant ---------- */
+let cfg, stream, screenTrack, mic, rec, chunks=[], idx=0, taskStart=0, pathTimer=null, lastPath='';
+const results=[];
+
+function protoSrc(u){
+  if (/figma\.com\/(proto|design|file)\//.test(u) && !/embed/.test(u)) return 'https://www.figma.com/embed?embed_host=usertest&url='+encodeURIComponent(u);
+  return u;
+}
+
+function initParticipant(){
+  $('w-title').textContent = cfg.n || 'Usability test';
+  $('w-meta').textContent = cfg.t.length+' short tasks · up to 12 minutes';
+  $('w-voice').textContent = cfg.m ? ' and your voice' : '';
+  $('sh-mic').classList.toggle('hidden', !cfg.m);
+  $('w-name').oninput = () => { $('w-name').classList.remove('bad'); $('w-name-err').classList.add('hidden'); };
+  $('w-name').onkeydown = e => { if (e.key==='Enter') $('w-go').click(); };
+  $('w-go').onclick = () => {
+    const n=$('w-name').value.trim();
+    if (!n){ $('w-name').classList.add('bad'); $('w-name-err').classList.remove('hidden'); $('w-name').focus(); return; }
+    cfg.p=n; show('share');
+  };
+  $('sh-go').onclick = async () => {
+    $('sh-err').classList.add('hidden');
+    try{ await startShare(); $('sh-prev').srcObject=stream; $('sh-go').parentElement.classList.add('hidden'); $('sh-ok').classList.remove('hidden'); }
+    catch(e){ $('sh-err').textContent = e.name==='NotAllowedError' ? 'Sharing was cancelled. Click Share this tab and choose This tab.' : 'This browser can\'t record the screen ('+(e.message||e.name)+'). Please use Chrome or Edge on a computer.'; $('sh-err').classList.remove('hidden'); }
+  };
+  $('sh-start').onclick = startTest;
+  $('d-min').onclick = () => { $('dock').classList.add('hidden'); $('pill').classList.remove('hidden'); };
+  $('pill').onclick = () => { $('pill').classList.add('hidden'); $('dock').classList.remove('hidden'); };
+  $('ov-go').onclick = async () => {
+    $('ov-err').classList.add('hidden');
+    try{ await startShare(); $('overlay').classList.add('hidden'); startClip(); }
+    catch(e){ $('ov-err').textContent='Sharing didn\'t start. Try again and choose This tab.'; $('ov-err').classList.remove('hidden'); }
+  };
+  show('welcome');
+}
+
+async function startShare(){
+  if (!navigator.mediaDevices?.getDisplayMedia) throw new Error('screen recording not supported');
+  const scr = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15}, audio:false, preferCurrentTab:true, selfBrowserSurface:'include', surfaceSwitching:'exclude'});
+  screenTrack = scr.getVideoTracks()[0];
+  if (cfg.m && !mic){ try{ mic = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }catch(e){ mic=null; } }
+  stream = new MediaStream([screenTrack, ...(mic?mic.getAudioTracks():[])]);
+  screenTrack.addEventListener('ended', onShareEnded);
+}
+
+function onShareEnded(){
+  if ($('v-stage').classList.contains('hidden')) { $('sh-ok').classList.add('hidden'); $('sh-go').parentElement.classList.remove('hidden'); return; }
+  stopClip(); $('overlay').classList.remove('hidden');
+}
+
+// MP4 first: it opens in QuickTime and can be scrubbed. WebM is the fallback.
+const MIME = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+const parts=[]; let partStart=0;
+function startClip(){
+  if (!stream || screenTrack.readyState!=='live') return;
+  chunks=[]; const r = new MediaRecorder(stream, {mimeType:MIME, videoBitsPerSecond:700000});
+  const mine=chunks, part={blob:null,started:Date.now()};
+  r.ondataavailable = e => { if (e.data.size) mine.push(e.data); };
+  r.onstop = () => { if (mine.length){ part.blob=new Blob(mine,{type:r.mimeType||MIME||'video/webm'}); parts.push(part); } };
+  r.start(1000); rec=r; partStart=part.started; part.n=parts.length+1;
+}
+const mmss = ms => { const t=Math.max(0,Math.round(ms/1000)); return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); };
+function partName(n){ const p=parts.find(x=>x.n===n)||parts[0]; const ext=p&&p.blob&&p.blob.type.includes('mp4')?'mp4':'webm'; return 'recording'+(n>1?'-part'+n:'')+'.'+ext; }
+function stopClip(){ return new Promise(res => { if (!rec || rec.state==='inactive') return res(); const r=rec; rec=null; r.addEventListener('stop',()=>setTimeout(res,0),{once:true}); r.stop(); }); }
+
+function readPath(){
+  try{ const w=$('proto').contentWindow; if (w.location.href==='about:blank') return; const p=w.location.hash || '/'; if (p!==lastPath){ lastPath=p; results[idx]?.path.push({t:Date.now()-taskStart,p}); } }catch(e){ /* cross-origin: path not available */ }
+}
+
+function startTest(){
+  show('stage');
+  $('dock').classList.add('hidden'); $('loading').classList.remove('hidden');
+  cfg.t.forEach(t => results.push({title:t.title,text:t.text,status:null,ms:0,answers:{},path:[],mark:null}));
+  idx=0;
+  let started=false;
+  const slow=setTimeout(()=>{ $('ld-s').textContent='Still loading. Thanks for waiting, it’s almost ready.'; }, 12000);
+  $('proto').addEventListener('load', () => {
+    if (started) return; started=true; clearTimeout(slow);
+    $('loading').classList.add('hidden'); $('dock').classList.remove('hidden');
+    startClip(); beginTask(); pathTimer = setInterval(readPath, 500);
+  });
+  $('proto').src = protoSrc(cfg.u);
+}
+
+function beginTask(){
+  taskStart=Date.now(); lastPath=''; readPath();
+  results[idx].mark = rec ? {part:parts.length+1, at:Date.now()-partStart} : null;
+  renderTask();
+}
+
+function renderTask(){
+  const t=cfg.t[idx];
+  $('d-lbl').textContent = 'Task '+(idx+1)+' of '+cfg.t.length;
+  $('pill').textContent = 'Task '+(idx+1)+' of '+cfg.t.length+' · Show';
+  $('d-prog').style.width = (idx/cfg.t.length*100)+'%';
+  $('d-body').innerHTML = `<div class="task">${esc(t.text)}</div><div class="acts"><button class="pri" id="d-done">Done</button></div><button class="fail" id="d-fail">I couldn't complete this</button>`;
+  $('d-done').onclick = () => finishTask('success');
+  $('d-fail').onclick = () => finishTask('fail');
+  $('dock').classList.remove('hidden'); $('pill').classList.add('hidden');
+}
+
+function finishTask(status){
+  const r=results[idx]; r.status=status; r.ms=Date.now()-taskStart; readPath();
+  const qs=cfg.t[idx].qs;
+  if (!qs.length) return nextTask();
+  $('d-lbl').textContent = 'Task '+(idx+1)+' · A few questions';
+  $('d-body').innerHTML = qs.map((q,i)=>{
+    let ctl='';
+    if (q.type==='choice') ctl=`<div class="opts" role="radiogroup">${q.opts.map(o=>`<button class="opt rad" role="radio" data-q="${i}" data-v="${esc(o)}" aria-pressed="false"><span class="dot"></span>${esc(o)}</button>`).join('')}</div>`;
+    else if (q.type==='multi') ctl=`<div class="opts"><span class="mhint">Select all that apply</span>${q.opts.map(o=>`<button class="opt rad chk" role="checkbox" data-q="${i}" data-v="${esc(o)}" aria-pressed="false"><span class="dot"></span>${esc(o)}</button>`).join('')}</div>`;
+    else if (q.type==='seq') ctl=`<div class="seq">${[1,2,3,4,5].map(n=>`<button class="opt" data-q="${i}" data-v="${n}" aria-pressed="false">${n}</button>`).join('')}</div><div class="seqlbl"><span>Very hard</span><span>Very easy</span></div>`;
+    else ctl=`<textarea data-q="${i}" placeholder="Type your answer"></textarea>`;
+    return `<div class="q"><p>${esc(q.q)}</p>${ctl}</div>`;
+  }).join('') + `<div class="acts"><button class="sec back" id="d-back">← Back to task</button><button class="pri" id="d-next">${idx+1<cfg.t.length?'Next task':'Finish'}</button></div>`;
+  $('d-body').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (b.classList.contains('chk')){ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')==='true'?'false':'true');
+      r.answers[qs[b.dataset.q].q]=[...$('d-body').querySelectorAll(`.chk[data-q="${b.dataset.q}"][aria-pressed=true]`)].map(x=>x.dataset.v).join(', '); return; }
+    $('d-body').querySelectorAll(`.opt[data-q="${b.dataset.q}"]`).forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true'); r.answers[qs[b.dataset.q].q]=b.dataset.v;
+  });
+  $('d-body').querySelectorAll('textarea').forEach(a => a.oninput = () => { r.answers[qs[a.dataset.q].q]=a.value.trim(); });
+  $('d-next').onclick = nextTask;
+  $('d-back').onclick = () => { r.status=null; r.answers={}; taskStart=Date.now()-r.ms; renderTask(); };
+}
+
+async function nextTask(){
+  idx++;
+  if (idx<cfg.t.length) return beginTask();
+  await stopClip();
+  clearInterval(pathTimer);
+  stream?.getTracks().forEach(t=>{ t.removeEventListener?.('ended',onShareEnded); t.stop(); });
+  mic?.getTracks().forEach(t=>t.stop());
+  $('proto').src='about:blank';
+  renderEnd();
+}
+
+/* ---------- end + results ---------- */
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }
+function taskTimes(){
+  const L=[(cfg.n||'Usability test')+' · '+(cfg.p||'Participant'),'Recorded '+new Date().toLocaleString(),''];
+  if (parts.length>1) L.push('Screen sharing stopped during the test, so the recording is in '+parts.length+' files.','');
+  results.forEach((r,i)=>{
+    L.push('Task '+(i+1)+': '+r.title);
+    L.push('  Starts at '+(r.mark?mmss(r.mark.at)+(parts.length>1?' in '+partName(r.mark.part):''):'(not recorded)')+' · '+(r.status==='success'?'Done':'Not completed')+' · took '+mmss(r.ms));
+    Object.entries(r.answers).forEach(([q,a])=>L.push('  '+q+' → '+a));
+    L.push('');
+  });
+  return L.join('\n');
+}
+function logJSON(){ return {test:cfg.n,participant:cfg.p,session:cfg.id,finished:new Date().toString(),tasks:results.map((r,i)=>({n:i+1,title:r.title,status:r.status,seconds:Math.round(r.ms/1000),answers:r.answers,path:r.path,starts_at:r.mark?mmss(r.mark.at):null,recording:r.mark?partName(r.mark.part):null}))}; }
+
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+async function zip(files){ // stored (no compression): video is already compressed
+  const parts=[], cen=[]; let off=0; const enc=new TextEncoder();
+  const d=new Date(), dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)), dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+  for (const f of files){
+    const data=new Uint8Array(await f.blob.arrayBuffer()), name=enc.encode(f.name), crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+    parts.push(h,name,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);
+    c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cen.push(c,name); off+=30+name.length+data.length;
+  }
+  const csize=cen.reduce((a,x)=>a+x.byteLength,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e],{type:'application/zip'});
+}
+function renderEnd(){
+  show('end');
+  $('e-msg').textContent = cfg.th || DEFAULT_THANKS;
+  const ok=results.filter(r=>r.status==='success').length, total=results.reduce((a,r)=>a+r.ms,0), size=parts.reduce((a,p)=>a+p.blob.size,0);
+  $('r-meta').textContent = (cfg.p||'Participant')+' · '+ok+' of '+results.length+' tasks completed · '+fmt(total)+' total · '+(size/1048576).toFixed(1)+' MB recorded';
+  const fname = 'usability-test-recording-'+slug(cfg.p||'participant')+'.zip';
+  $('e-fname').textContent = fname;
+  let sent=false;
+  window.addEventListener('beforeunload', e => { if (!sent){ e.preventDefault(); e.returnValue=''; } });
+  $('e-dl').textContent = 'Download recording ('+Math.max(0.1,size/1048576).toFixed(1)+' MB)';
+  $('e-dl').onclick = async () => {
+    $('e-dl').disabled=true; $('e-dl').textContent='Preparing…';
+    const files=[{name:'session-log.json',blob:new Blob([JSON.stringify(logJSON(),null,2)],{type:'application/json'})}];
+    files.unshift({name:'task-times.txt',blob:new Blob([taskTimes()],{type:'text/plain'})});
+    parts.forEach(p=>files.push({name:partName(p.n),blob:p.blob}));
+    try{ dl(await zip(files), fname); sent=true; $('e-dl-ok').classList.remove('hidden'); $('e-step1').classList.add('done'); }
+    catch(err){ alert('The file could not be created. Use "Session details" below to download each clip.'); }
+    $('e-dl').disabled=false; $('e-dl').textContent='Download again';
+  };
+  const to=cfg.e||'';
+  $('e-to').textContent = to || 'the researcher'; $('e-to2').textContent = to || 'the researcher';
+  const up=!!cfg.f;
+  $('e-up').classList.toggle('hidden', !up); $('e-mailhd').classList.toggle('hidden', up); $('e-alt-hd').classList.toggle('hidden', !up || !to);
+  if (up){ $('e-form').href=cfg.f; document.querySelector('.e-file-lbl').textContent='In the form, choose only this file from your Downloads folder:'; $('e-alt').querySelectorAll('.btn,button').forEach(b=>{ b.classList.remove('sec'); b.classList.add('ghost'); }); }
+  $('e-mail').href = 'mailto:'+to+'?subject='+encodeURIComponent('Usability test recording: '+(cfg.n||'')+(cfg.p?' ('+cfg.p+')':''))+'&body='+encodeURIComponent('Hi,\n\nThe recording file is attached: '+fname+'\n\nThanks!');
+  $('e-copy').classList.toggle('hidden', !to);
+  $('e-teams').classList.toggle('hidden', !to);
+  $('e-teams').href = 'https://teams.microsoft.com/l/chat/0/0?users='+encodeURIComponent(to)+'&message='+encodeURIComponent('Hi, here is my usability test recording ('+fname+').');
+  $('e-copy').onclick = async () => { try{ await navigator.clipboard.writeText(to); $('e-copy').textContent='Copied'; }catch(e){} };
+  if (!up && size > 20*1048576){ $('e-big').textContent='The file is large for email. If it bounces, use the Teams chat instead.'; $('e-big').classList.remove('hidden'); }
+  $('r-rows').innerHTML = results.map((r,i)=>`<tr>
+    <td><b>${i+1}. ${esc(r.title)}</b></td>
+    <td class="${r.status==='success'?'ok':'no'}">${r.status==='success'?'Done':'Not completed'}</td>
+    <td>${fmt(r.ms)}</td>
+    <td>${Object.entries(r.answers).map(([q,a])=>`<div class="small"><span class="muted">${esc(q)}</span><br>${esc(a)}</div>`).join('')}${r.path.length?`<div class="path">${r.path.map(p=>esc(p.p||'/')).join(' → ')}</div>`:''}</td>
+    <td>${r.mark?`<button class="ghost small" data-seek="${i}">▶ ${mmss(r.mark.at)}${parts.length>1?' (part '+r.mark.part+')':''}</button>`:'<span class="muted small">Not recorded</span>'}</td></tr>`).join('');
+  $('r-vids').innerHTML = parts.map(p=>`<video controls preload="metadata" data-n="${p.n}"></video>`).join('');
+  $('r-vids').querySelectorAll('video').forEach(v => v.src = URL.createObjectURL(parts.find(p=>p.n==v.dataset.n).blob));
+  $('r-rows').querySelectorAll('[data-seek]').forEach(b => b.onclick = () => { const m=results[b.dataset.seek].mark; const v=$('r-vids').querySelector(`video[data-n="${m.part}"]`)||$('r-vids').querySelector('video'); if(!v) return; v.currentTime=m.at/1000; v.play(); v.scrollIntoView({block:'center',behavior:'smooth'}); });
+  $('r-json').onclick = () => dl(new Blob([JSON.stringify(logJSON(),null,2)],{type:'application/json'}), slug((cfg.p||'participant')+'-log')+'.json');
+  $('r-all').onclick = async () => { for (const p of parts){ dl(p.blob,partName(p.n)); await new Promise(r=>setTimeout(r,400)); } };
+  window.__ut = {results, log:logJSON};
+}
+
+/* ---------- route ---------- */
+const t = new URLSearchParams(location.search).get('t');
+if (location.protocol==='file:'){
+  const fix='http://localhost:8792/usability-test/'+location.search;
+  document.body.innerHTML='<div class="page"><div class="card"><h1>Open this page through the server</h1><p class="muted">The page was opened as a file, so the prototype can\'t load. Open it at the local server address instead.</p><a class="btn pri" id="fx"></a></div></div>';
+  const a=document.getElementById('fx'); a.href=fix; a.textContent='Open '+fix.slice(0,60)+(fix.length>60?'…':'');
+}
+else if (t){ try{ cfg=b64d(t); initParticipant(); }catch(e){ document.body.innerHTML='<div class="page"><div class="err">This test link is broken. Ask the researcher for a new link.</div></div>'; } }
+else initSetup();
+window.__ut = {results, get idx(){return idx;}};
+}
+</script>
+</body>
+</html>
