@@ -370,10 +370,44 @@ The attacker may still have an active session as Isaac. Take action to end it.
 ? What happened to Isaac's risk score? | Went down | Didn't change | Not sure
 ? How easy was this task? | SEQ`;
 
+const CATALOG_TASKS = `## A quick look
+You're an IT admin at an MSP, managing which AI apps employees at Harbor Dental Group are allowed to use.
+In the list of policies, look at "Office AI assistants". Without opening it, what does it do?
+? Is anything in this policy handled differently from the rest? What?
+? How easy was this task? | SEQ
+
+## Which chatbots?
+Office staff are asking which AI chatbots they're allowed to use. Find out.
+? Why are these different from the other chatbots?
+? How easy was this task? | SEQ
+
+## Approve the coding tools
+Your team decided office staff may use AI coding assistants. Update "Office AI assistants" to allow them.
+? How easy was this task? | SEQ
+
+## One more chatbot
+Office staff should also be able to use Google Gemini. Allow it, without changing the other chatbots.
+? How easy was this task? | SEQ
+
+## Back to the group setting
+ChatGPT no longer needs special treatment. Make it follow the same setting as the other chatbots, then save your changes.
+? What will happen to ChatGPT for office staff now? | Allowed | Under review | Blocked | Not sure
+? How easy was this task? | SEQ
+
+## A new policy
+Create a policy for the finance team's laptops: block all AI chatbots except Microsoft Copilot. Everything else stays as it is by default. Before you create it, check what you're about to save.
+? How many apps did you set differently from their group?
+? How easy was this task? | SEQ
+
+## The MSP's policy
+Your MSP manager asks you to allow DeepSeek in "MSP AI baseline". Try to do it.
+? What would you do next?
+? How easy was this task? | SEQ`;
+
 const PRESETS = {
   identity: {name:'Identity Security usability test (Phase 2)', url:'https://yaelnavonhere.github.io/phase2-prototype/', tasks:IDENTITY_TASKS,
     thanks:"Thank you for taking part! Your answers help us understand how security teams investigate risky identities, and they shape what we build next.", mic:true},
-  appcontrol: {name:'App Control usability test', url:'/prototype/index.html', tasks:DEFAULT_TASKS, thanks:DEFAULT_THANKS, mic:true},
+  appcontrol: {name:'App Control usability test (AI app catalog)', url:'https://yaelnavonhere.github.io/app-control-catalog/', tasks:CATALOG_TASKS, thanks:DEFAULT_THANKS, mic:true},
 };
 
 function parseTasks(txt){
