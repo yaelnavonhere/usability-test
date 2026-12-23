@@ -372,13 +372,13 @@ The attacker may still have an active session as Isaac. Take action to end it.
 
 const CATALOG_TASKS = `## A quick look
 You're an IT admin at an MSP, managing which AI apps employees at Harbor Dental Group are allowed to use.
-In the list of policies, look at "Finance team", without opening it.
-? What does "Finance team" do? | Blocks Design Assistant. Everything else is Under review. | Blocks Design Assistant and Coding CLI. Everything else is Under review. | Blocks Design Assistant. Everything else is Under review, except Microsoft Copilot (approved) and Codex (blocked). | Approves Microsoft Copilot. Everything else is Under review. | Not sure
+In the list of policies, look at the "Finance team" policy, without opening it.
+?? What does the "Finance team" policy do? | Blocks Design Assistant. Everything else is Under review. | Blocks Design Assistant and Coding CLI. Everything else is Under review. | Blocks Design Assistant. Everything else is Under review, except Microsoft Copilot (approved) and Codex (blocked). | Approves Microsoft Copilot. Everything else is Under review. | Not sure
 ? How easy was this task? | SEQ
 
 ## Which chatbots?
 Find out which AI chatbots are allowed in the "Office AI assistants" policy.
-? Which chatbots are allowed? | MULTI | ChatGPT | Microsoft Copilot | Google Gemini | Perplexity | DeepSeek | Grok
+?? Which chatbots are allowed? | MULTI | ChatGPT | Microsoft Copilot | Google Gemini | Perplexity | DeepSeek | Grok
 ? How easy was this task? | SEQ
 
 ## Approve the coding tools
@@ -421,8 +421,9 @@ function parseTasks(txt){
     if (l.startsWith('##')){ cur={title:l.replace(/^#+\s*/,''),text:'',qs:[]}; tasks.push(cur); continue; }
     if (!cur){ cur={title:'Task '+(tasks.length+1),text:'',qs:[]}; tasks.push(cur); }
     if (l.startsWith('?')){
-      const parts=l.slice(1).split('|').map(s=>s.trim());
-      const q={q:parts[0],type:'open'};
+      const inl=l.startsWith('??'); // "??" = shown on the task card, next to the task (Yael 2026-12-23)
+      const parts=l.slice(inl?2:1).split('|').map(s=>s.trim());
+      const q={q:parts[0],type:'open'}; if (inl) q.inline=true;
       if (parts.length===2 && /^seq$/i.test(parts[1])) q.type='seq';
       else if (parts.length>2 && /^multi$/i.test(parts[1])){ q.type='multi'; q.opts=parts.slice(2).filter(Boolean); }
       else if (parts.length>1){ q.type='choice'; q.opts=parts.slice(1).filter(Boolean); }
@@ -434,7 +435,7 @@ function parseTasks(txt){
 
 /* ---------- setup ---------- */
 function serializeTasks(ts){
-  return ts.map(t=>['## '+(t.title||'Untitled task'), t.text, ...t.qs.map(q=>'? '+q.q+(q.type==='seq'?' | SEQ':q.type==='multi'&&q.opts.length?' | Multi | '+q.opts.join(' | '):q.type==='choice'&&q.opts.length?' | '+q.opts.join(' | '):''))].filter(x=>x!=='').join('\n')).join('\n\n');
+  return ts.map(t=>['## '+(t.title||'Untitled task'), t.text, ...t.qs.map(q=>(q.inline?'?? ':'? ')+q.q+(q.type==='seq'?' | SEQ':q.type==='multi'&&q.opts.length?' | Multi | '+q.opts.join(' | '):q.type==='choice'&&q.opts.length?' | '+q.opts.join(' | '):''))].filter(x=>x!=='').join('\n')).join('\n\n');
 }
 function taskEditor(){
   let ts=[];
@@ -610,25 +611,24 @@ function renderTask(){
   $('d-lbl').textContent = 'Task '+(idx+1)+' of '+cfg.t.length;
   $('pill').textContent = 'Task '+(idx+1)+' of '+cfg.t.length+' · Show';
   $('d-prog').style.width = (idx/cfg.t.length*100)+'%';
-  $('d-body').innerHTML = `<div class="task">${esc(t.text)}</div><div class="acts"><button class="pri" id="d-done">Done</button></div><button class="fail" id="d-fail">I couldn't complete this</button>`;
+  $('d-body').innerHTML = `<div class="task">${esc(t.text)}</div>${qsHtml(t.qs, q=>q.inline)}<div class="acts"><button class="pri" id="d-done">Done</button></div><button class="fail" id="d-fail">I couldn't complete this</button>`;
+  wireQs(t.qs, results[idx]);
   $('d-done').onclick = () => finishTask('success');
   $('d-fail').onclick = () => finishTask('fail');
   $('dock').classList.remove('hidden'); $('pill').classList.add('hidden');
 }
 
-function finishTask(status){
-  const r=results[idx]; r.status=status; r.ms=Date.now()-taskStart; readPath();
-  const qs=cfg.t[idx].qs;
-  if (!qs.length) return nextTask();
-  $('d-lbl').textContent = 'Task '+(idx+1)+' · A few questions';
-  $('d-body').innerHTML = qs.map((q,i)=>{
+function qsHtml(qs, keep){
+  return qs.map((q,i)=>{ if (!keep(q)) return '';
     let ctl='';
     if (q.type==='choice') ctl=`<div class="opts" role="radiogroup">${q.opts.map(o=>`<button class="opt rad" role="radio" data-q="${i}" data-v="${esc(o)}" aria-pressed="false"><span class="dot"></span>${esc(o)}</button>`).join('')}</div>`;
     else if (q.type==='multi') ctl=`<div class="opts"><span class="mhint">Select all that apply</span>${q.opts.map(o=>`<button class="opt rad chk" role="checkbox" data-q="${i}" data-v="${esc(o)}" aria-pressed="false"><span class="dot"></span>${esc(o)}</button>`).join('')}</div>`;
     else if (q.type==='seq') ctl=`<div class="seq">${[1,2,3,4,5].map(n=>`<button class="opt" data-q="${i}" data-v="${n}" aria-pressed="false">${n}</button>`).join('')}</div><div class="seqlbl"><span>Very hard</span><span>Very easy</span></div>`;
     else ctl=`<textarea data-q="${i}" placeholder="Type your answer"></textarea>`;
     return `<div class="q"><p>${esc(q.q)}</p>${ctl}</div>`;
-  }).join('') + `<div class="acts"><button class="sec back" id="d-back">← Back to task</button><button class="pri" id="d-next">${idx+1<cfg.t.length?'Next task':'Finish'}</button></div>`;
+  }).join('');
+}
+function wireQs(qs, r){
   $('d-body').querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (b.classList.contains('chk')){ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')==='true'?'false':'true');
       r.answers[qs[b.dataset.q].q]=[...$('d-body').querySelectorAll(`.chk[data-q="${b.dataset.q}"][aria-pressed=true]`)].map(x=>x.dataset.v).join(', '); return; }
@@ -636,8 +636,19 @@ function finishTask(status){
     b.setAttribute('aria-pressed','true'); r.answers[qs[b.dataset.q].q]=b.dataset.v;
   });
   $('d-body').querySelectorAll('textarea').forEach(a => a.oninput = () => { r.answers[qs[a.dataset.q].q]=a.value.trim(); });
+  // restore answers already given (going back to the task keeps the on-card answers)
+  $('d-body').querySelectorAll('.opt').forEach(b => { const v=r.answers[qs[b.dataset.q].q]; if (v==null) return;
+    const on = b.classList.contains('chk') ? String(v).split(', ').includes(b.dataset.v) : String(v)===b.dataset.v; b.setAttribute('aria-pressed', on?'true':'false'); });
+}
+function finishTask(status){
+  const r=results[idx]; r.status=status; r.ms=Date.now()-taskStart; readPath();
+  const qs=cfg.t[idx].qs;
+  if (!qs.some(q=>!q.inline)) return nextTask();
+  $('d-lbl').textContent = 'Task '+(idx+1)+' · A few questions';
+  $('d-body').innerHTML = qsHtml(qs, q=>!q.inline) + `<div class="acts"><button class="sec back" id="d-back">← Back to task</button><button class="pri" id="d-next">${idx+1<cfg.t.length?'Next task':'Finish'}</button></div>`;
+  wireQs(qs, r);
   $('d-next').onclick = nextTask;
-  $('d-back').onclick = () => { r.status=null; r.answers={}; taskStart=Date.now()-r.ms; renderTask(); };
+  $('d-back').onclick = () => { r.status=null; qs.filter(q=>!q.inline).forEach(q=>delete r.answers[q.q]); taskStart=Date.now()-r.ms; renderTask(); };
 }
 
 async function nextTask(){
