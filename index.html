@@ -372,12 +372,13 @@ The attacker may still have an active session as Isaac. Take action to end it.
 
 const CATALOG_TASKS = `## A quick look
 You're an IT admin at an MSP, managing which AI apps employees at Harbor Dental Group are allowed to use.
-In the list of policies, look at "Office AI assistants". Without opening it, what does it do?
-? Is anything in this policy handled differently from the rest? What?
+In the list of policies, look at "Finance team", without opening it.
+? What does "Finance team" do? | Blocks Design Assistant. Everything else is Under review. | Blocks Design Assistant and Coding CLI. Everything else is Under review. | Blocks Design Assistant. Everything else is Under review, except Microsoft Copilot (approved) and Codex (blocked). | Approves Microsoft Copilot. Everything else is Under review. | Not sure
 ? How easy was this task? | SEQ
 
 ## Which chatbots?
-Which AI chatbots are allowed in the "Office AI assistants" policy?
+Find out which AI chatbots are allowed in the "Office AI assistants" policy.
+? Which chatbots are allowed? | MULTI | ChatGPT | Microsoft Copilot | Google Gemini | Perplexity | DeepSeek | Grok
 ? How easy was this task? | SEQ
 
 ## Approve the coding tools
