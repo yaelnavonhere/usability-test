@@ -399,6 +399,16 @@ Create a policy for the finance team's laptops: block all AI chatbots except Mic
 ? How many apps did you set differently from their group?
 ? How easy was this task? | SEQ
 
+## An internal tool
+Harbor Dental's IT team built an internal AI tool, "Harbor Helpdesk Bot". It isn't in the catalog. Office staff shouldn't use it yet: add it to "Office AI assistants" as Not approved, then save.
+Details: publisher "Harbor Dental IT". The file name changes with each version, for example helpdesk-bot-2.1.exe and helpdesk-bot-2.2.exe.
+? Will Harbor Helpdesk Bot also appear in the "Finance team" policy? | Yes, as Under review | Yes, as Not approved | No | Not sure
+? How easy was this task? | SEQ
+
+## The tool changed
+IT renamed the tool's file to hd-bot.exe. Update Harbor Helpdesk Bot so Cynet still recognizes it.
+? How easy was this task? | SEQ
+
 ## The MSP's policy
 Your MSP manager asks you to allow DeepSeek in "MSP AI baseline". Try to do it.
 ? What would you do next?
@@ -521,7 +531,7 @@ function protoSrc(u){
 
 function initParticipant(){
   $('w-title').textContent = cfg.n || 'Usability test';
-  $('w-meta').textContent = cfg.t.length+' short tasks · up to 12 minutes';
+  $('w-meta').textContent = cfg.t.length+' short tasks · up to '+Math.max(12, Math.ceil(cfg.t.length*1.7))+' minutes'; // 9 tasks → 16
   $('w-voice').textContent = cfg.m ? ' and your voice' : '';
   $('sh-mic').classList.toggle('hidden', !cfg.m);
   $('w-name').oninput = () => { $('w-name').classList.remove('bad'); $('w-name-err').classList.add('hidden'); };
