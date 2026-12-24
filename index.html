@@ -87,6 +87,8 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 #dock .lbl{font-size:13px;font-weight:600;color:var(--muted);flex:1}
 #dock .body{padding:8px 16px 14px}
 #dock .task{font-size:17px;font-weight:500;line-height:1.45;margin:4px 0 16px;white-space:pre-wrap}
+#dock .snip{margin:-6px 0 16px;padding:12px 14px;border-radius:10px;background:#f3f4f7;border:1px solid #e2e5ec;font-size:14px;line-height:1.5;color:#1f2733;display:flex;flex-direction:column;gap:4px}
+#dock .snip code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:#fff;border:1px solid #dde1e8;border-radius:5px;padding:1px 6px;user-select:all}
 #dock .ghost{color:var(--muted)}#dock .ghost:hover{color:var(--ink)}
 #dock .sec{background:#fff;color:var(--ink);border-color:var(--line)}#dock .sec:hover{border-color:#b8c4d6}
 #dock .acts{display:flex;gap:8px;flex-wrap:wrap}#dock .acts button{flex:1}#dock .acts .back{flex:none}
@@ -390,7 +392,10 @@ Create a policy for the "Finance Laptops" group: set the GenAI Chatbot, Coding C
 
 ## An internal tool
 Harbor Dental built an internal AI tool, "Harbor Helpdesk Bot". It isn't in the catalog. Add it to "Office AI assistants" as Not approved, then save.
-Details: publisher "Harbor Dental IT". The file name changes with each version, for example helpdesk-bot-2.1.exe and helpdesk-bot-2.2.exe.
+> Publisher: \`Harbor Dental IT\`
+> Version 2.1: \`helpdesk-bot-2.1.exe\`
+> Version 2.2: \`helpdesk-bot-2.2.exe\`
+> The file name changes with each version.
 ? How easy was this task? | SEQ
 
 ## The tool changed
@@ -600,12 +605,19 @@ function beginTask(){
   renderTask();
 }
 
+/* Task text: lines starting with ">" become a details box (snippet); `x` = monospace, select-all (Yael 2026-12-24). */
+function taskHtml(text){
+  const out=[]; let txt=[], snip=[];
+  const flush=()=>{ if (txt.length){ out.push(`<div class="task">${esc(txt.join('\n'))}</div>`); txt=[]; } if (snip.length){ out.push(`<div class="snip">${snip.map(l=>`<div>${esc(l).replace(/`([^`]+)`/g,'<code>$1</code>')}</div>`).join('')}</div>`); snip=[]; } };
+  for (const l of text.split('\n')){ if (l.startsWith('>')){ if (txt.length) flush(); snip.push(l.replace(/^>\s?/,'')); } else { if (snip.length) flush(); txt.push(l); } }
+  flush(); return out.join('');
+}
 function renderTask(){
   const t=cfg.t[idx];
   $('d-lbl').textContent = 'Task '+(idx+1)+' of '+cfg.t.length;
   $('pill').textContent = 'Task '+(idx+1)+' of '+cfg.t.length+' · Show';
   $('d-prog').style.width = (idx/cfg.t.length*100)+'%';
-  $('d-body').innerHTML = `<div class="task">${esc(t.text)}</div>${qsHtml(t.qs, q=>q.inline)}<div class="acts"><button class="pri" id="d-done">Done</button></div><button class="fail" id="d-fail">I couldn't complete this</button>`;
+  $('d-body').innerHTML = `${taskHtml(t.text)}${qsHtml(t.qs, q=>q.inline)}<div class="acts"><button class="pri" id="d-done">Done</button></div><button class="fail" id="d-fail">I couldn't complete this</button>`;
   wireQs(t.qs, results[idx]);
   $('d-done').onclick = () => finishTask('success');
   $('d-fail').onclick = () => finishTask('fail');
