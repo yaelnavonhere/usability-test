@@ -86,7 +86,8 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 #dock header{display:flex;align-items:center;gap:8px;padding:12px 12px 0 16px}
 #dock .lbl{font-size:13px;font-weight:600;color:var(--muted);flex:1}
 #dock .body{padding:8px 16px 14px}
-#dock .task{font-size:17px;font-weight:500;line-height:1.45;margin:4px 0 16px;white-space:pre-wrap}
+#dock .task{font-size:17px;font-weight:600;line-height:1.45;margin:4px 0 16px;white-space:pre-wrap}
+#dock .task-ctx{font-size:14px;font-weight:400;line-height:1.5;color:#5b6475;margin:4px 0 8px;white-space:pre-wrap}
 #dock .snip{margin:-6px 0 16px;padding:12px 14px;border-radius:10px;background:#f3f4f7;border:1px solid #e2e5ec;font-size:14px;line-height:1.5;color:#1f2733;display:flex;flex-direction:column;gap:4px}
 #dock .snip code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:#fff;border:1px solid #dde1e8;border-radius:5px;padding:1px 6px;user-select:all}
 #dock .ghost{color:var(--muted)}#dock .ghost:hover{color:var(--ink)}
@@ -408,36 +409,51 @@ Your MSP manager asks you to set DeepSeek to Approved in "MSP AI baseline". Try 
 ? How easy was this task? | SEQ`;
 
 const AISEC_V3_TASKS = `## See what people do in AI apps
-You're the IT admin of Harbor Dental Group. AI Security already shows which AI apps are installed on your computers. Now you also want to see what people actually do in them: which accounts they sign in with, which files they upload and what they type into prompts. Set this up for the whole company, including groups you'll add later.
+You're the IT admin of Harbor Dental Group. AI Security already shows which AI apps are installed on your computers.
+Set things up so you also see what people do in those apps: accounts, file uploads and prompts. Include groups you'll add later.
 ? How easy was this task? | SEQ
+? Anything you'd like to tell us about this task? (optional)
 
 ## The executives' computers
-The Executives group works with confidential board and financial documents, and you're planning to tighten AI controls on their computers. Before you do, make sure AI Security can actually see everything that happens on them. If it can't, find out what needs to be fixed.
+The Executives group handles confidential board and financial documents. You plan to tighten AI controls on their computers.
+First, make sure AI Security sees everything on those computers. If it doesn't, find what needs fixing.
 ? How easy was this task? | SEQ
+? Anything you'd like to tell us about this task? (optional)
 
 ## Personal accounts
-Your CFO asks: is anyone at Harbor Dental using a personal AI account for work? Find out who, and in which AI tools.
+Your CFO asks whether anyone at Harbor Dental uses a personal AI account for work.
+Find out who, and in which AI tools.
 ? How easy was this task? | SEQ
+? Anything you'd like to tell us about this task? (optional)
 
 ## A file sent to AI
-Alex Morgan uploaded a supplier list to an AI tool. Find the file, where it was saved on Alex's computer, which AI service received it, and whether it contained sensitive data.
+Alex Morgan uploaded a supplier list to an AI tool.
+Find the file, where it was saved on Alex's computer, which AI service got it, and whether it had sensitive data.
 ? How easy was this task? | SEQ
+? Anything you'd like to tell us about this task? (optional)
 
 ## A secret in a prompt
-Someone pasted an API key into an AI chat. Find the event and see the actual value that was sent.
+Someone pasted an API key into an AI chat.
+Find the event and see the actual value that was sent.
 ? How easy was this task? | SEQ
+? Anything you'd like to tell us about this task? (optional)
 
 ## One person's AI activity
-HR asked about Jesse Hughes. Find out what Jesse did with AI tools in the last 7 days: which tools, which accounts, and whether anything risky happened.
+HR asked about Jesse Hughes.
+Find what Jesse did with AI tools in the last 7 days: which tools, which accounts, and anything risky.
 ? How easy was this task? | SEQ
+? Anything you'd like to tell us about this task? (optional)
 
 ## Block a site
 Block pastebin.com for everyone in the company.
 ? How easy was this task? | SEQ
+? Anything you'd like to tell us about this task? (optional)
 
 ## Block a site in one app
-Block huggingface.co only in Cursor, and only for the IT Admins group. Then: someone's connection to pastebin.com was blocked. Find out why, and which policy blocked it.
-? How easy was this task? | SEQ`;
+IT wants huggingface.co blocked, but only in Cursor and only for the IT Admins group. Also, someone's connection to pastebin.com was blocked.
+Block huggingface.co as asked, then find out which policy blocked pastebin.com, and why.
+? How easy was this task? | SEQ
+? Anything you'd like to tell us about this task? (optional)`;
 
 const PRESETS = {
   identity: {name:'Identity Security usability test (Phase 2)', url:'https://yaelnavonhere.github.io/phase2-prototype/', tasks:IDENTITY_TASKS,
@@ -642,7 +658,8 @@ function beginTask(){
 /* Task text: lines starting with ">" become a details box (snippet); `x` = monospace, select-all (Yael 2026-12-24). */
 function taskHtml(text){
   const out=[]; let txt=[], snip=[];
-  const flush=()=>{ if (txt.length){ out.push(`<div class="task">${esc(txt.join('\n'))}</div>`); txt=[]; } if (snip.length){ out.push(`<div class="snip">${snip.map(l=>`<div>${esc(l).replace(/`([^`]+)`/g,'<code>$1</code>')}</div>`).join('')}</div>`); snip=[]; } };
+  // Several lines: all but the last are context (smaller, muted); the last line is the ask (Yael, 2026-12-30: easier to read).
+  const flush=()=>{ if (txt.length){ if (txt.length>1) out.push(`<div class="task-ctx">${esc(txt.slice(0,-1).join('\n'))}</div>`); out.push(`<div class="task">${esc(txt[txt.length-1])}</div>`); txt=[]; } if (snip.length){ out.push(`<div class="snip">${snip.map(l=>`<div>${esc(l).replace(/`([^`]+)`/g,'<code>$1</code>')}</div>`).join('')}</div>`); snip=[]; } };
   for (const l of text.split('\n')){ if (l.startsWith('>')){ if (txt.length) flush(); snip.push(l.replace(/^>\s?/,'')); } else { if (snip.length) flush(); txt.push(l); } }
   flush(); return out.join('');
 }
