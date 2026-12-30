@@ -135,7 +135,7 @@ td video{width:240px;border-radius:6px;background:#000;display:block;margin-bott
   <h1>Set up a usability test</h1>
   <p class="muted">Define the prototype and tasks, then send one link to all your participants. Recording runs in the participant's browser, one clip per task.</p>
   <div class="card">
-    <div class="row hidden"><select id="s-preset" style="font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:44px;flex:1"><option value="identity">Identity Security · Phase 2</option><option value="appcontrol">App Control</option></select><button class="sec" id="s-reset" type="button">Restore default tasks</button></div>
+    <div class="row hidden"><select id="s-preset" style="font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:44px;flex:1"><option value="identity">Identity Security · Phase 2</option><option value="appcontrol">App Control</option><option value="aisecv3">AI Security · V3</option></select><button class="sec" id="s-reset" type="button">Restore default tasks</button></div>
     <label class="f" for="s-name" style="margin-top:0">Test name</label>
     <input id="s-name" type="text">
     <label class="f" for="s-url">Prototype URL</label>
@@ -372,13 +372,8 @@ The attacker may still have an active session as Isaac. Take action to end it.
 ? What happened to Isaac's risk score? | Went down | Didn't change | Not sure
 ? How easy was this task? | SEQ`;
 
-const CATALOG_TASKS = `## A quick look
+const CATALOG_TASKS = `## Approve the coding tools
 You're an IT admin at an MSP, managing which AI apps employees at Harbor Dental Group are allowed to use.
-In the list of policies, look at the "Finance team" policy, without opening it.
-?? What are the app approvals in the "Finance team" policy? | Design Assistant is Not approved. Everything else is Under review. | Design Assistant and Coding CLI are Not approved. Everything else is Under review. | Design Assistant is Not approved. Everything else is Under review, except Microsoft Copilot (Approved) and Codex (Not approved). | Microsoft Copilot is Approved. Everything else is Under review. | Not sure
-? How easy was this task? | SEQ
-
-## Approve the coding tools
 Set the "Coding Assistant" category to Approved in "Office AI assistants".
 ? How easy was this task? | SEQ
 
@@ -388,6 +383,11 @@ Set Google Gemini to Approved in "Office AI assistants", without changing any ot
 
 ## A new policy
 Create a policy for the "Finance Laptops" group: set the GenAI Chatbot, Coding CLI and Agentic IDE categories to Not approved, but keep Microsoft Copilot Approved.
+? How easy was this task? | SEQ
+
+## A quick look
+In the list of policies, look at the "Finance team" policy, without opening it.
+?? What are the app approvals in the "Finance team" policy? | Design Assistant is Not approved. Everything else is Under review. | Design Assistant and Coding CLI are Not approved. Everything else is Under review. | Design Assistant is Not approved. Everything else is Under review, except Microsoft Copilot (Approved) and Codex (Not approved). | Microsoft Copilot is Approved. Everything else is Under review. | Not sure
 ? How easy was this task? | SEQ
 
 ## An internal tool
@@ -407,10 +407,44 @@ Your MSP manager asks you to set DeepSeek to Approved in "MSP AI baseline". Try 
 ? What did you need to do to set DeepSeek to Approved? | Switch to Site Manager level and change it there | Ask the MSP to change it at Site Manager level | Duplicate the policy and change the copy | Change it here, in this policy | Not sure
 ? How easy was this task? | SEQ`;
 
+const AISEC_V3_TASKS = `## See what people do in AI apps
+You're the IT admin of Harbor Dental Group. AI Security already shows which AI apps are installed on your computers. Now you also want to see what people actually do in them: which accounts they sign in with, which files they upload and what they type into prompts. Set this up for the whole company, including groups you'll add later.
+? How easy was this task? | SEQ
+
+## The executives' computers
+The Executives group works with confidential board and financial documents, and you're planning to tighten AI controls on their computers. Before you do, make sure AI Security can actually see everything that happens on them. If it can't, find out what needs to be fixed.
+? How easy was this task? | SEQ
+
+## Personal accounts
+Your CFO asks: is anyone at Harbor Dental using a personal AI account for work? Find out who, and in which AI tools.
+? How easy was this task? | SEQ
+
+## A file sent to AI
+Alex Morgan uploaded a supplier list to an AI tool. Find the file, where it was saved on Alex's computer, which AI service received it, and whether it contained sensitive data.
+? How easy was this task? | SEQ
+
+## A secret in a prompt
+Someone pasted an API key into an AI chat. Find the event and see the actual value that was sent.
+? How easy was this task? | SEQ
+
+## One person's AI activity
+HR asked about Jesse Hughes. Find out what Jesse did with AI tools in the last 7 days: which tools, which accounts, and whether anything risky happened.
+? How easy was this task? | SEQ
+
+## Block a site
+Block pastebin.com for everyone in the company.
+? How easy was this task? | SEQ
+
+## Block a site in one app
+Block huggingface.co only in Cursor, and only for the IT Admins group. Then: someone's connection to pastebin.com was blocked. Find out why, and which policy blocked it.
+? How easy was this task? | SEQ`;
+
 const PRESETS = {
   identity: {name:'Identity Security usability test (Phase 2)', url:'https://yaelnavonhere.github.io/phase2-prototype/', tasks:IDENTITY_TASKS,
     thanks:"Thank you for taking part! Your answers help us understand how security teams investigate risky identities, and they shape what we build next.", mic:true},
   appcontrol: {name:'App Control usability test (AI app catalog)', url:'https://yaelnavonhere.github.io/app-control-catalog/', tasks:CATALOG_TASKS, thanks:DEFAULT_THANKS, mic:true},
+  aisecv3: {name:'AI Security usability test (V3)', url:'https://yaelnavonhere.github.io/usability-test/v3-prototype.html', tasks:AISEC_V3_TASKS,
+    thanks:"Thank you for taking part! Your answers help us understand how IT teams see and control AI use in their company, and they shape what we build next.", mic:true},
 };
 
 function parseTasks(txt){
