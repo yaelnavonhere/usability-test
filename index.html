@@ -90,7 +90,10 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 #dock .task-ctx{font-size:14px;font-weight:400;line-height:1.5;color:#5b6475;margin:4px 0 8px;white-space:pre-wrap}
 #dock .snip{margin:-6px 0 16px;padding:12px 14px;border-radius:10px;background:#f3f4f7;border:1px solid #e2e5ec;font-size:14px;line-height:1.5;color:#1f2733;display:flex;flex-direction:column;gap:4px}
 #dock .snip code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:#fff;border:1px solid #dde1e8;border-radius:5px;padding:1px 6px;user-select:all}
-#dock .ghost{color:var(--muted)}#dock .ghost:hover{color:var(--ink)}
+#dock .ghost{color:var(--muted)}
+/* Small header actions (Yael, 2026-12-31): a chevron for collapse, a small text link for Hide */
+#dock .d-act{font-size:13px;font-weight:500;padding:4px 6px;min-height:28px;display:inline-flex;align-items:center}
+#dock.folded .d-fold svg{transform:rotate(180deg)}#dock .ghost:hover{color:var(--ink)}
 #dock .sec{background:#fff;color:var(--ink);border-color:var(--line)}#dock .sec:hover{border-color:#b8c4d6}
 #dock .acts{display:flex;gap:8px;flex-wrap:wrap}#dock .acts button{flex:1}#dock .acts .back{flex:none}
 #dock .fail{display:block;margin:8px auto 0;background:none;border:0;min-height:32px;padding:4px 8px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px}#dock .fail:hover{color:var(--ink)}
@@ -245,7 +248,7 @@ td video{width:240px;border-radius:6px;background:#000;display:block;margin-bott
 <section id="v-stage" class="hidden">
   <div id="stage"><iframe id="proto" title="Prototype" allow="clipboard-write; fullscreen"></iframe><div id="loading" role="status"><div class="spin" aria-hidden="true"></div><p class="ld-t">Loading the prototype…</p><p class="ld-s" id="ld-s">This can take a few seconds. Your first task will appear when it’s ready.</p></div></div>
   <aside id="dock" aria-live="polite">
-    <header><span class="lbl" id="d-lbl"></span><span class="rec" id="d-rec">Recording</span><button class="ghost" id="d-fold" aria-expanded="true" hidden>Collapse</button><button class="ghost" id="d-min" aria-label="Hide task">Hide</button></header>
+    <header><span class="lbl" id="d-lbl"></span><span class="rec" id="d-rec">Recording</span><button class="ghost d-act d-fold" id="d-fold" aria-expanded="true" aria-label="Collapse task" title="Collapse" hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg></button><button class="ghost d-act" id="d-min" aria-label="Hide task">Hide</button></header>
     <div class="progress" style="margin-top:10px"><i id="d-prog"></i></div>
     <div class="body" id="d-body"></div>
   </aside>
@@ -650,6 +653,8 @@ function startClip(){
   const mine=chunks, part={blob:null,started:Date.now()};
   r.ondataavailable = e => { if (e.data.size) mine.push(e.data); };
   r.onstop = () => { if (mine.length){ part.blob=new Blob(mine,{type:r.mimeType||MIME||'video/webm'}); parts.push(part); } };
+  // Leaving or closing the tab before the recording is downloaded loses it, so ask first (Yael, 2026-12-31).
+  if (!window.__warnLeave){ window.__warnLeave=true; window.addEventListener('beforeunload', e => { if (!window.__recSaved){ e.preventDefault(); e.returnValue=''; } }); }
   r.start(1000); rec=r; partStart=part.started; part.n=parts.length+1;
 }
 const mmss = ms => { const t=Math.max(0,Math.round(ms/1000)); return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); };
@@ -697,7 +702,7 @@ function renderTask(){
   $('d-body').innerHTML = `${taskHtml(t.text)}${qsHtml(t.qs, q=>q.inline)}<div class="acts"><button class="pri" id="d-done">Done</button></div><button class="fail" id="d-fail">I couldn't complete this</button>`;
   wireQs(t.qs, results[idx]);
   // Collapse hides the questions and buttons and keeps the task text; each task opens expanded.
-  const fold=$('d-fold'); fold.hidden=false; const setFold=f=>{ $('dock').classList.toggle('folded',f); fold.textContent=f?'Expand':'Collapse'; fold.setAttribute('aria-expanded',String(!f)); };
+  const fold=$('d-fold'); fold.hidden=false; const setFold=f=>{ $('dock').classList.toggle('folded',f); fold.title=f?'Expand':'Collapse'; fold.setAttribute('aria-label',f?'Expand task':'Collapse task'); fold.setAttribute('aria-expanded',String(!f)); };
   setFold(false); fold.onclick=()=>setFold(!$('dock').classList.contains('folded'));
   $('d-done').onclick = () => finishTask('success');
   $('d-fail').onclick = () => finishTask('fail');
@@ -800,7 +805,7 @@ function renderEnd(){
     const files=[{name:'session-log.json',blob:new Blob([JSON.stringify(logJSON(),null,2)],{type:'application/json'})}];
     files.unshift({name:'task-times.txt',blob:new Blob([taskTimes()],{type:'text/plain'})});
     parts.forEach(p=>files.push({name:partName(p.n),blob:p.blob}));
-    try{ dl(await zip(files), fname); sent=true; $('e-dl-ok').classList.remove('hidden'); $('e-step1').classList.add('done'); }
+    try{ dl(await zip(files), fname); sent=true; window.__recSaved=true; $('e-dl-ok').classList.remove('hidden'); $('e-step1').classList.add('done'); }
     catch(err){ alert('The file could not be created. Use "Session details" below to download each clip.'); }
     $('e-dl').disabled=false; $('e-dl').textContent='Download again';
   };
