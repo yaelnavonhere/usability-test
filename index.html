@@ -832,6 +832,9 @@ if (location.protocol==='file:'){
   document.body.innerHTML='<div class="page"><div class="card"><h1>Open this page through the server</h1><p class="muted">The page was opened as a file, so the prototype can\'t load. Open it at the local server address instead.</p><a class="btn pri" id="fx"></a></div></div>';
   const a=document.getElementById('fx'); a.href=fix; a.textContent='Open '+fix.slice(0,60)+(fix.length>60?'…':'');
 }
+// ?preset=<key> builds the participant test from the tasks in this file, so a short link never serves old tasks (Yael, 2026-12-31).
+else if (!t && PRESETS[new URLSearchParams(location.search).get('preset')]){ const pr=PRESETS[new URLSearchParams(location.search).get('preset')];
+  cfg={n:pr.name,u:pr.url,t:parseTasks(pr.tasks),th:pr.thanks,m:!!pr.mic,e:'ynavon@cynet.com',id:Date.now().toString(36)}; initParticipant(); }
 else if (t){ try{ cfg=b64d(t); initParticipant(); }catch(e){ document.body.innerHTML='<div class="page"><div class="err">This test link is broken. Ask the researcher for a new link.</div></div>'; } }
 else initSetup();
 window.__ut = {results, get idx(){return idx;}};
