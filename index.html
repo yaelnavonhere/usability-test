@@ -94,6 +94,8 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 #dock .sec{background:#fff;color:var(--ink);border-color:var(--line)}#dock .sec:hover{border-color:#b8c4d6}
 #dock .acts{display:flex;gap:8px;flex-wrap:wrap}#dock .acts button{flex:1}#dock .acts .back{flex:none}
 #dock .fail{display:block;margin:8px auto 0;background:none;border:0;min-height:32px;padding:4px 8px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px}#dock .fail:hover{color:var(--ink)}
+/* Collapsed card: only the task text stays, so the prototype is visible (Yael, 2026-12-31) */
+#dock.folded .q,#dock.folded .acts,#dock.folded .fail{display:none}#dock.folded .task{margin-bottom:4px}
 #dock .q{margin:0 0 14px}#dock .q p{font-weight:600;margin-bottom:8px}
 #dock .opts{display:flex;flex-wrap:wrap;gap:6px}
 #dock .opt{background:#fff;color:var(--ink);border:1px solid var(--line);min-height:36px;padding:6px 12px;font-weight:500;font-size:14px}#dock .opt:hover{border-color:#b8c4d6}
@@ -243,7 +245,7 @@ td video{width:240px;border-radius:6px;background:#000;display:block;margin-bott
 <section id="v-stage" class="hidden">
   <div id="stage"><iframe id="proto" title="Prototype" allow="clipboard-write; fullscreen"></iframe><div id="loading" role="status"><div class="spin" aria-hidden="true"></div><p class="ld-t">Loading the prototype…</p><p class="ld-s" id="ld-s">This can take a few seconds. Your first task will appear when it’s ready.</p></div></div>
   <aside id="dock" aria-live="polite">
-    <header><span class="lbl" id="d-lbl"></span><span class="rec" id="d-rec">Recording</span><button class="ghost" id="d-min" aria-label="Hide task">Hide</button></header>
+    <header><span class="lbl" id="d-lbl"></span><span class="rec" id="d-rec">Recording</span><button class="ghost" id="d-fold" aria-expanded="true" hidden>Collapse</button><button class="ghost" id="d-min" aria-label="Hide task">Hide</button></header>
     <div class="progress" style="margin-top:10px"><i id="d-prog"></i></div>
     <div class="body" id="d-body"></div>
   </aside>
@@ -444,7 +446,7 @@ Find the event, then answer the questions below.
 ? Anything you'd like to tell us about this task? (optional)
 
 ## API keys in AI tools
-Your security team wants to know if anyone at Harbor Dental shared API keys or other secrets with AI tools in the last 30 days.
+Your security team wants to know if anyone at Harbor Dental shared API keys with AI tools in the last 30 days.
 Find out.
 ?? How many times were API keys sent to AI tools in the last 30 days? | None | 2 | 6 | 13
 ?? Who sent the most recent one? | Blake Tran | Drew Garcia | Alex Morgan | Riley Nguyen | I couldn't find anyone
@@ -694,6 +696,9 @@ function renderTask(){
   $('d-prog').style.width = (idx/cfg.t.length*100)+'%';
   $('d-body').innerHTML = `${taskHtml(t.text)}${qsHtml(t.qs, q=>q.inline)}<div class="acts"><button class="pri" id="d-done">Done</button></div><button class="fail" id="d-fail">I couldn't complete this</button>`;
   wireQs(t.qs, results[idx]);
+  // Collapse hides the questions and buttons and keeps the task text; each task opens expanded.
+  const fold=$('d-fold'); fold.hidden=false; const setFold=f=>{ $('dock').classList.toggle('folded',f); fold.textContent=f?'Expand':'Collapse'; fold.setAttribute('aria-expanded',String(!f)); };
+  setFold(false); fold.onclick=()=>setFold(!$('dock').classList.contains('folded'));
   $('d-done').onclick = () => finishTask('success');
   $('d-fail').onclick = () => finishTask('fail');
   $('dock').classList.remove('hidden'); $('pill').classList.add('hidden');
@@ -726,6 +731,7 @@ function finishTask(status){
   const qs=cfg.t[idx].qs;
   if (!qs.some(q=>!q.inline)) return nextTask();
   $('d-lbl').textContent = 'Task '+(idx+1)+' · A few questions';
+  $('d-fold').hidden=true; $('dock').classList.remove('folded');
   $('d-body').innerHTML = qsHtml(qs, q=>!q.inline) + `<div class="acts"><button class="sec back" id="d-back">← Back to task</button><button class="pri" id="d-next">${idx+1<cfg.t.length?'Next task':'Finish'}</button></div>`;
   wireQs(qs, r);
   $('d-next').onclick = nextTask;
